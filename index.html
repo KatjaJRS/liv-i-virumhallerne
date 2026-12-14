@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liv i Virumhallerne</title>
+<meta name="claude:search" content="Et idéoplæg og en prototype til et år med fællesskab i en idrætshal, en svømmehal og et mødelokale. Man ser hvad der sker i dag, et ugeskema med bevægelse og fællesskaber som fællesspisning, sang og sprogcafé, et cirkulært årshjul med årlige events og forslag til engangsbegivenheder, og man kan læse om hver aktivitet og tilmelde sig i en demo. Ligner en lokal aktivitetskalender eller foreningsportal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1d17);--ink:light-dark(#2c2e31,#eef3ef);--soft:light-dark(#5c6065,#a8b8ae);
+--green:#256449;--green2:light-dark(#e6f0eb,#17302a);--cream:light-dark(#ffeaaf,#3b3216);--cream2:light-dark(#fdf6e0,#1d2a22);
+--coral:#e0644f;--card:light-dark(#ffffff,#152a22);--rule:light-dark(#dfe5e1,#2a4238)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5.4vw,52px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,38px);font-weight:800}
+h3{font-size:18px;font-weight:800}
+p{margin:.4em 0}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:999px;border:0;padding:0 18px;font-weight:600}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.pri{background:var(--coral);color:#fff}
+.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+.note{font-size:14px;color:var(--soft)}
+.demo{background:#ffeaaf;color:#2c2e31;font-size:14px;text-align:center;padding:8px 16px}
+header{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;box-shadow:0 1px 0 #ffffff22}
+header .in{display:flex;align-items:center;gap:10px;padding:8px max(5vw,16px);flex-wrap:wrap}
+header b{font-size:19px;margin-right:auto}
+nav{display:flex;gap:2px;overflow-x:auto}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:999px;font-weight:600}
+nav a:hover{background:#ffffff22}
+#who{background:#fff;color:var(--green)}
+/* hero */
+.hero{background:var(--green);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p.lead{font-size:19px;max-width:32em;color:#e4f0ea}
+.stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:22px}
+.stats div{font-size:14px;color:#cfe3d8}.stats strong{display:block;font-size:36px;color:#ffeaaf;line-height:1}
+@media(max-width:840px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+.wheelbox{display:grid;justify-items:center}
+#wheel{width:min(100%,460px);height:auto;display:block}
+#wheel path{cursor:pointer}
+#wheel path:focus-visible{outline:none;stroke:#ffeaaf;stroke-width:4}
+.monthlist{background:#ffffff14;border-radius:16px;padding:14px 16px;width:100%;max-width:520px;margin-top:10px}
+.ev{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #ffffff2a;flex-wrap:wrap}
+.ev:first-of-type{border-top:0}
+.ev span{font-size:14px;color:#cfe3d8}
+.ev button{min-height:40px;background:#fff;color:var(--green)}
+/* today */
+.today{background:var(--cream)}
+.todayrow{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 10px;scroll-snap-type:x mandatory}
+.todayrow .chip{flex:0 0 min(78vw,260px);scroll-snap-align:start;margin:0}
+/* filters */
+.tools{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:18px 0}
+.search{max-width:420px}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:var(--ink);min-height:44px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{background:var(--green2);color:var(--ink);border:2px solid transparent;min-height:40px}
+.filters button[aria-pressed=true]{border-color:var(--ink);background:var(--card)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+/* week */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.day h3{font-size:15px;padding:8px 0;border-bottom:3px solid var(--green);margin-bottom:8px}
+.day.now h3{border-color:var(--coral);color:var(--coral)}
+.chip{display:block;width:100%;text-align:left;border-radius:12px;padding:10px 12px;margin-bottom:8px;min-height:44px;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-left:6px solid var(--c);font-weight:400}
+.chip:hover{border-color:var(--c)}
+.chip b{display:block;font-size:15px;line-height:1.25}
+.chip span{font-size:13px;color:var(--soft);display:block}
+.chip i{font-style:normal;font-size:12px;font-weight:600;color:var(--c)}
+.chip.mine{background:var(--green2)}
+@media(max-width:960px){.week{grid-template-columns:minmax(0,1fr)}.day{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:10px}.day h3{border-bottom:0;border-right:3px solid var(--green)}.day.now h3{border-color:var(--coral)}}
+.weekband{background:var(--cream2)}
+.empty{padding:18px;border:2px dashed var(--rule);border-radius:12px;text-align:center}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.card .meta{font-size:14px;color:var(--soft)}
+.card .row2{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;padding-top:6px}
+.tag{font-size:13px;font-weight:700}
+/* plan */
+.planband{background:var(--green2)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.step{border-top:6px solid var(--green);padding-top:12px}
+.step:nth-child(2){border-color:var(--coral)}.step:nth-child(3){border-color:#c98a1b}
+.step em{font-style:normal;font-weight:600;color:var(--soft);font-size:14px}
+.step ul{padding-left:18px;margin:.5em 0}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+/* ideas */
+form.idea{display:grid;gap:10px;max-width:640px;margin-top:14px}
+label{font-weight:600;font-size:15px}
+#ideas{list-style:none;padding:0;display:grid;gap:10px;margin-top:18px;max-width:640px}
+#ideas li{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:12px 14px}
+footer{background:var(--green);color:#e4f0ea;font-size:15px}
+footer b{color:#fff}
+/* dialog */
+dialog{border:0;border-radius:18px;padding:0;width:min(620px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0b1a14b0}
+dialog form{padding:22px;display:grid;gap:12px}
+.dhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.x{background:var(--green2);color:var(--ink);min-width:44px;padding:0;font-size:22px;line-height:1}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;background:var(--cream2);border-radius:12px;padding:12px 14px;margin:0}
+.facts dt{font-size:13px;color:var(--soft);font-weight:600}
+.facts dd{margin:0 0 4px;font-size:15px}
+@media(max-width:480px){.facts{grid-template-columns:minmax(0,1fr)}}
+.what{margin:0;padding-left:20px}
+.what li{margin:3px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.bar{height:8px;border-radius:8px;background:var(--rule);overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
+.group{background:var(--green2);border-radius:12px;padding:10px 14px;font-size:15px}
+#mine{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+#mine li{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--rule);padding:6px 0}
+#mine button{min-height:38px;padding:0 12px;background:var(--green2);color:var(--ink)}
+.mtabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;margin-top:14px}
+.mtabs button{flex:none;background:var(--green2);color:var(--ink);min-height:44px}
+.mtabs button[aria-pressed=true]{background:var(--green);color:#fff}
+.mblock{margin-top:22px}
+.mblock>h3{font-size:22px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;border-bottom:3px solid var(--green);padding-bottom:6px}
+.mblock>h3 span{font-size:14px;color:var(--soft);font-weight:600}
+.kind{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--cream);color:#2c2e31;margin-right:6px}
+.kind.once{background:#e0644f;color:#fff}
+.weeknote{font-size:15px;color:var(--soft);margin-top:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="demo">Idéoplæg og prototype af Katja Sminge – ikke en officiel side fra Lyngby-Taarbæk Kommune. Aktiviteter, tider, priser og pladser er forslag.</div>
+<header><div class="in"><b>Liv i Virumhallerne</b>
+<nav aria-label="Sektioner"><a href="#idag">I dag</a><a href="#ugen">Ugen</a><a href="#aarshjul">Årshjul</a><a href="#maaned">Måneder</a><a href="#engangs">Engangs</a><a href="#plan">Tilgang</a><a href="#ideer">Idéer</a></nav>
+<button id="who" type="button">Log ind</button></div></header>
+
+<section class="band hero" id="aarshjul"><div class="in">
+<div>
+<h1>Hallerne, svømmehallen og mødelokalet – fulde af liv hele ugen</h1>
+<p class="lead">Bevægelse, fællesspisning, sang, sprog, spil og store fester året rundt. Klik på en måned i hjulet for at se den i detaljer, find dit fællesskab i ugeskemaet, og prøv at tilmelde dig.</p>
+<div class="stats"><div><strong id="sWeek"></strong>faste fællesskaber</div><div><strong id="sYear"></strong>årlige events</div><div><strong id="sOnce"></strong>engangs-idéer</div></div>
+</div>
+<div class="wheelbox">
+<svg id="wheel" viewBox="0 0 400 400" role="group" aria-label="Årshjul med tolv måneder"></svg>
+<div class="monthlist" id="monthlist" aria-live="polite"></div>
+</div>
+</div></section>
+
+<section class="band" id="maaned"><div class="in">
+<h2>Årshjulet i detaljer</h2>
+<p>Vælg en måned – eller hele året – og sorter efter type og målgruppe. Fyldte prikker i hjulet er årlige events, ringe er engangsbegivenheder.</p>
+<div class="mtabs" id="mtabs" role="group" aria-label="Måned"></div>
+<div class="tools">
+<div class="filters" id="ykind" role="group" aria-label="Slags event"></div>
+<div class="filters" id="ycats" role="group" aria-label="Type"></div>
+<div class="filters" id="ygroups" role="group" aria-label="Målgruppe"></div>
+</div>
+<div id="ylist"></div>
+</div></section>
+
+<section class="band today" id="idag"><div class="in">
+<h2 id="todayTitle">I dag</h2>
+<p>Det sker i dag – klik for at læse mere og tilmelde dig.</p>
+<div class="todayrow" id="todayRow"></div>
+</div></section>
+
+<section class="band weekband" id="ugen"><div class="in">
+<h2>Ugen i hallerne</h2>
+<p>Faste fællesskaber for alle aldre – både med og uden sved på panden.</p>
+<div class="tools">
+<div class="search"><label for="q">Søg</label><input id="q" type="search" placeholder="Fx sang, svøm, senior, spisning"></div>
+<div class="filters" id="cats" role="group" aria-label="Type"></div>
+<div class="filters" id="filters" role="group" aria-label="Målgruppe"></div>
+</div>
+<div class="week" id="week"></div>
+<div class="group" style="margin:14px 0"><b>Sådan passer det ind i hallernes hverdag.</b> Hallerne og svømmehallen bruges allerede af skoler, foreninger og svømmehallens egne hold. Svømmetiderne her er lagt uden om svømmehallens offentlige program og lukkedage. Hal- og lokaletiderne er forslag, der lægges i de ledige timer i kommunens booking – især formiddage og tidlige eftermiddage, hvor seniorer og forældre på barsel har tid.</div>
+<p><b>På vej: grupper i appen.</b> Hvert fællesskab får sin egen gruppe, hvor deltagerne kan skrive sammen, aftale at følges og holde kontakten mellem gangene.</p>
+</div></section>
+
+<section class="band" id="engangs"><div class="in">
+<h2>Engangsbegivenheder</h2>
+<p>De store øjeblikke, der får nye mennesker ind ad døren for første gang – og giver lyst til at komme igen.</p>
+<div class="grid" id="once"></div>
+</div></section>
+
+<section class="band planband" id="plan"><div class="in">
+<h2>Sådan griber jeg pilotåret an</h2>
+<div class="steps">
+<div class="step"><em>Februar – april</em><h3>Lyt og skab relationer</h3><ul><li>Til stede i hallerne morgen, middag og aften</li><li>Møder med foreninger, haldrift og frivillige</li><li>En stor borgersurvey, der bliver delt bredt</li><li>Find ildsjælene og de tomme timer</li></ul></div>
+<div class="step"><em>Maj – september</em><h3>Prøv af</h3><ul><li>Små forsøg på fire til seks uger</li><li>Kort spørgeskema efter hvert forsøg</li><li>Skru op for det, der rammer, og slip resten</li></ul></div>
+<div class="step"><em>Oktober – januar</em><h3>Forankr</h3><ul><li>Ildsjæle og foreninger tager over</li><li>Evaluering af pilotprojektet</li><li>Nyt årshjul bygget sammen med brugerne</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="ideer"><div class="in">
+<h2>Idé-postkassen</h2>
+<p>Har du en idé til et fællesskab? Foreslå den her. Gode idéer får lokale, en lille startpakke og hjælp til at komme i gang – så de på sigt kører af sig selv.</p>
+<form class="idea" id="ideaForm">
+<label for="iTitle">Din idé</label><input id="iTitle" required maxlength="80" placeholder="Fx petanque-bane ved hallen">
+<label for="iText">Hvad, for hvem og hvornår?</label><textarea id="iText" rows="3" maxlength="400"></textarea>
+<button class="pri" type="submit" style="justify-self:start">Send idéen</button>
+</form>
+<ul id="ideas"></ul>
+</div></section>
+
+<footer class="band"><div class="in">
+<p><b>Liv i Virumhallerne</b> er et idéoplæg og en prototype, lavet af Katja Sminge som en del af en ansøgning til stillingen som event- og fællesskabskoordinator. Siden er ikke en officiel side fra Lyngby-Taarbæk Kommune.</p>
+<p>Login og tilmelding er en demo: der er ingen adgangskoder, og alt, du skriver, gemmes kun i din egen browser.</p>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dTitle"><form method="dialog" id="dlgForm"></form></dialog>
+
+<script>
+{
+const G={Alle:'#5c6065',Børn:'#e0644f',Unge:'#6a4fb3',Familier:'#c98a1b',Voksne:'#1f6f8b',Seniorer:'#256449'};
+const CAT={bev:'Bevægelse',fael:'Fællesskab og kultur'};
+const DAYS=['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag','Søndag'];
+const MON=['Januar','Februar','Marts','April','Maj','Juni','Juli','August','September','Oktober','November','December'];
+// felter: t titel, c kategori, g målgruppe, who for hvem, d dage, h tid, fq hvor ofte, dur varighed, p sted, x intro, w indhold, b medbring, pr pris, o arrangør, cap pladser, k tilmeldte (eksempel)
+const W=[
+{id:'w49',t:'Kaffe efter vandgymnastikken',c:'fael',g:'Seniorer',who:'Deltagere fra svømmehallens vandgymnastik – og alle andre seniorer',d:[2],h:'11.45',dur:'45 min.',p:'Virum Svømmehal',x:'Svømmehallen har allerede vandgymnastik onsdag formiddag. Her bliver holdet til et fællesskab med kaffe og snak bagefter.',w:['Kaffe og kage efter vandgymnastikken','Plads til nye, der ikke kender nogen','Fælles udflugt et par gange om året'],b:'Ingenting',pr:'Gratis',o:'Frivillige fra holdet',cap:30,k:16},
+{id:'w40',t:'Pickleball for seniorer',c:'bev',g:'Seniorer',who:'Seniorer – også helt nye til ketsjersport',d:[0],h:'11.00',dur:'1½ time',p:'Hallen',x:'En nem og sjov ketsjersport på en lille bane – grinene kommer af sig selv.',w:['Introduktion til regler og slag','Double, så man spiller sammen','Kaffe bagefter'],b:'Indendørssko – ketsjere kan lånes',pr:'Gratis',o:'Frivillige og en lokal ketsjerklub',cap:24,k:15},
+{id:'w41',t:'Kortklubben',c:'fael',g:'Seniorer',who:'Seniorer, der holder af whist, bridge eller kanaster',d:[0],h:'13.30',dur:'2½ time',p:'Mødelokalet',x:'Kortspil, kaffe og et godt grin – nye spillere bliver lært op.',w:['Borde til whist, bridge og kanaster','Erfarne spillere lærer nye op','Kaffe og kage i pausen'],b:'Ingenting – kort ligger klar',pr:'Gratis',o:'Frivillige',cap:32,k:20},
+{id:'w42',t:'Seniorsvøm',c:'bev',g:'Seniorer',who:'Seniorer – svømmere og ikke-svømmere',d:[1],h:'13.30',dur:'1 time',p:'Virum Svømmehal',x:'Rolig svømning i eget tempo, der er skånsom for led og muskler – og kaffe bagefter.',w:['Baner til roligt tempo','En frivillig svømmeven hjælper nye i gang','Kaffe og snak bagefter'],b:'Badetøj og håndklæde',pr:'Almindelig billet',o:'Den lokale svømmeklub',cap:30,k:19},
+{id:'w43',t:'Balance og styrke',c:'bev',g:'Seniorer',who:'Seniorer, der vil stå mere sikkert på benene',d:[2],h:'10.00',dur:'45 min.',p:'Hallen',x:'Øvelser for balance og benstyrke, så hverdagen bliver lettere.',w:['Øvelser i små trin – med støtte af stol','Samme øvelser kan laves derhjemme','Kaffe og snak bagefter'],b:'Behageligt tøj og indendørssko',pr:'Gratis',o:'Instruktør fra en lokal forening',cap:20,k:14},
+{id:'w44',t:'Fortællecaféen',c:'fael',g:'Seniorer',who:'Seniorer med historier at fortælle – og nysgerrige tilhørere',d:[2],h:'11.00',dur:'1½ time',p:'Mødelokalet',x:'Vi deler historier fra livet og fra Virum før i tiden.',w:['Et nyt tema hver gang, fx "min første cykel"','Gamle billeder og lokalhistorie','Historierne samles i en lille bog'],b:'Gerne et gammelt billede',pr:'Gratis',o:'En frivillig fortællevært',cap:20,k:12},
+{id:'w45',t:'Stolegymnastik',c:'bev',g:'Seniorer',who:'Seniorer, der har brug for et roligt tempo',d:[3],h:'11.00',dur:'45 min.',p:'Mødelokalet',x:'Bevægelse siddende på stolen – til god musik og i godt selskab.',w:['Øvelser for arme, ben og ryg','Sang og små lege undervejs','Kaffe bagefter'],b:'Behageligt tøj',pr:'Gratis',o:'Instruktør fra en lokal forening',cap:20,k:13},
+{id:'w46',t:'Seniorbadminton',c:'bev',g:'Seniorer',who:'Seniorer – nye og gamle spillere',d:[4],h:'10.30',dur:'1½ time',p:'Hallen',x:'Hyggelig badminton på blandede hold – niveauet er ikke vigtigt.',w:['Double på skiftende hold','Tips fra en erfaren spiller','Kaffe bagefter'],b:'Indendørssko – ketsjere kan lånes',pr:'Gratis',o:'En lokal badmintonklub',cap:24,k:18},
+{id:'w47',t:'Fredagsfrokost',c:'fael',g:'Seniorer',who:'Seniorer – især dig, der ofte spiser alene',d:[4],h:'12.00',dur:'1½ time',p:'Forhallen',x:'Et varmt måltid og godt selskab, inden weekenden begynder.',w:['Varm ret og dessert','Faste bordpladser for dem, der ønsker det','Nogen hjælper med at finde en plads'],b:'Godt humør',pr:'Forslag: 50 kr.',o:'Frivillige madhold',cap:50,k:34},
+{id:'w48',t:'Banko og kaffe',c:'fael',g:'Seniorer',who:'Seniorer – og alle andre, der elsker banko',d:[4],h:'13.30',fq:'Hver anden fredag',dur:'2 timer',p:'Forhallen',x:'Klassisk banko med små præmier og kaffe på kanden.',w:['Fem spil med præmier','Kaffe og kage','Overskuddet går til næste fest'],b:'Ingenting',pr:'Forslag: 10 kr. pr. plade',o:'Frivillige',cap:60,k:41},
+{id:'w14',t:'Babysvøm',c:'bev',g:'Familier',who:'Forældre på barsel med babyer fra 3 til 12 måneder',d:[0],h:'09.30',dur:'45 min.',p:'Virum Svømmehal',x:'Rolig vandtilvænning, hvor babyen lærer vandet at kende tæt på mor eller far.',w:['Sange og lege i vandet','Små dyk for dem, der er klar','Kaffe og snak bagefter, mens de små får mad'],b:'Badetøj, svømmeble og håndklæde',pr:'Forløb á 8 gange – pris aftales med svømmeklubben',o:'Den lokale svømmeklub',cap:14,k:10},
+{id:'w1',t:'Stavgang for seniorer',c:'bev',g:'Seniorer',who:'Seniorer i alle former – også dig, der ikke har gået med stave før',d:[0,3],h:'10.00',dur:'1 time + kaffe',p:'Start og slut ved indgangen til hallen',x:'En rask tur på 4–5 km i eget tempo – og en god snak undervejs.',w:['Opvarmning og instruktion i teknik','To tempogrupper, så ingen bliver hægtet af','Kaffe og rundstykke i forhallen bagefter'],b:'Gode sko og tøj efter vejret – stave kan lånes',pr:'Gratis',o:'Frivillige gåværter',cap:25,k:14},
+{id:'w30',t:'Læseklubben',c:'fael',g:'Voksne',who:'Voksne og seniorer, der holder af at læse og snakke om bøger',d:[0],h:'13.00',fq:'Hver anden mandag',dur:'1½ time',p:'Mødelokalet',x:'Vi læser den samme bog og mødes til en hyggelig snak om den.',w:['Deltagerne vælger bøgerne på skift','Kaffe, te og kage','Plads til både de grundige og dem, der kun nåede halvdelen'],b:'Bogen – kan lånes på biblioteket',pr:'Gratis',o:'En frivillig tovholder',cap:14,k:9},
+{id:'w2',t:'Unge-hjælpetrænere',c:'bev',g:'Unge',who:'Unge fra 15 til 18 år',d:[0],h:'16.30',dur:'1½ time',p:'Mødelokalet og hallen',x:'Lær at lede en leg eller en opvarmning – og få dit første frivillige job i en forening.',w:['Et forløb på seks gange om at lede børn','Afprøvning på rigtige børnehold','Bevis og anbefaling til dit CV'],b:'Indendørssko og drikkedunk',pr:'Gratis',o:'Foreningerne sammen med koordinatoren',cap:12,k:5},
+{id:'w15',t:'Far, mor og barn-leg',c:'bev',g:'Familier',who:'Børn fra 3 til 8 år og deres voksne',d:[0],h:'17.00',dur:'1 time',p:'Hallen',x:'En times leg efter arbejde, hvor de voksne leger med.',w:['Bolde, baner og stafetter','Ingen forkundskaber – bare lyst til at lege','Nye lege hver måned'],b:'Indendørssko eller bare tæer',pr:'Gratis',o:'En lokal idrætsforening',cap:30,k:17},
+{id:'w31',t:'Ildsjæle-kaffen',c:'fael',g:'Alle',who:'Frivillige – og alle, der går med en idé eller lyst til at give en hånd',d:[0],h:'19.00',fq:'1. mandag i måneden',dur:'1½ time',p:'Forhallen',x:'Her mødes dem, der holder gryderne i kog – og dem, der gerne vil være med.',w:['Nyt fra fællesskaberne','Idéer fra idé-postkassen bliver vendt','Små opgaver at melde sig på – store eller små'],b:'Godt humør',pr:'Gratis – kaffe og kage er på huset',o:'Event- og fællesskabskoordinatoren',cap:40,k:12},
+{id:'w32',t:'Syng sammen',c:'fael',g:'Alle',who:'Alle, der kan lide at synge – det er ikke en kor-prøve',d:[0],h:'19.30',fq:'Hver anden mandag',dur:'1 time',p:'Mødelokalet',x:'Fællessang fra højskolesangbogen og nyere sange – med en pianist ved klaveret.',w:['Deltagerne ønsker sange','Lidt historie om sangene undervejs','Kaffe i pausen'],b:'Ingenting – sangbøger ligger klar',pr:'Gratis',o:'En frivillig sangleder',cap:50,k:28},
+{id:'w3',t:'Tirsdagsklubben',c:'bev',g:'Seniorer',who:'Seniorer, der vil holde sig stærke og møde andre',d:[1],h:'10.00',dur:'45 min. træning + kaffe',p:'Hallen og mødelokalet',x:'Styrke og balance til god musik – og bagefter tid til hinanden.',w:['Øvelser for ben, ryg og balance, så hverdagen bliver lettere','Alle øvelser kan gøres på en stol','Kaffe, strik, kort eller bare snak bagefter'],b:'Behageligt tøj og indendørssko',pr:'Gratis',o:'Instruktør fra en lokal forening + frivillige',cap:30,k:22},
+{id:'w33',t:'Sprogcafé',c:'fael',g:'Voksne',who:'Nye i Danmark, der vil øve dansk – og danskere, der vil hjælpe',d:[1],h:'13.00',dur:'1½ time',p:'Mødelokalet',x:'Øv dansk over en kop kaffe – i et tempo, hvor alle kan være med.',w:['Snak i små grupper om hverdagsemner','Hjælp til breve og skemaer, hvis man ønsker det','Nye venskaber på tværs'],b:'Ingenting',pr:'Gratis',o:'Frivillige sprogvenner',cap:24,k:13},
+{id:'w4',t:'Motorikleg efter skole',c:'bev',g:'Børn',who:'Børn fra 6 til 9 år',d:[1],h:'15.00',dur:'1 time',p:'Hallen',x:'Klatre, balancere, kaste og gribe – leg, der styrker kroppen.',w:['Redskabsbaner, der skifter hver uge','Lege, hvor alle kan være med','Ledes sammen med en forening, så børnene møder klubben'],b:'Idrætstøj og drikkedunk',pr:'Gratis',o:'En lokal gymnastikforening',cap:24,k:20},
+{id:'w16',t:'Lektiecafé med bevægelsespauser',c:'fael',g:'Unge',who:'Elever i 5.–10. klasse',d:[1],h:'16.00',dur:'1½ time',p:'Mødelokalet',x:'Hjælp til lektierne – og hver halve time en kort tur i hallen.',w:['Frivillige hjælper med matematik, dansk og engelsk','Bevægelsespauser, så hovedet kan følge med','Frugt og noget at drikke'],b:'Lektier og computer',pr:'Gratis',o:'Frivillige lektiehjælpere',cap:20,k:9},
+{id:'w17',t:'Mænd i bevægelse 50+',c:'bev',g:'Voksne',who:'Mænd over 50, der savner et fast hold at høre til',d:[1],h:'19.00',dur:'1 time + snak',p:'Hallen',x:'Badminton, floorball og en kop kaffe eller en øl bagefter.',w:['Spil på blandede hold – niveauet er ikke vigtigt','Fælles opvarmning','Snak bagefter i forhallen'],b:'Indendørssko – ketsjere kan lånes',pr:'Gratis',o:'En lokal badmintonklub',cap:24,k:16},
+{id:'w5',t:'Rundstykke efter morgensvømningen',c:'fael',g:'Voksne',who:'Morgensvømmere – og dem, der gerne vil være det',d:[4],h:'08.00',dur:'30 min.',p:'Virum Svømmehal',x:'Svømmehallen har allerede morgensvømning – her bygger vi et fællesskab ovenpå med kaffe og rundstykke om fredagen.',w:['Svøm som du plejer i svømmehallens morgensvømning','Bliv hængende til kaffe og et rundstykke bagefter','Nye morgensvømmere får en makker'],b:'Badetøj og håndklæde',pr:'Svømning som i dag – kaffen er gratis',o:'Frivillige morgensvømmere',cap:40,k:18},
+{id:'w6',t:'Barselsmotion',c:'bev',g:'Familier',who:'Forældre på barsel med babyer op til 1 år',d:[2],h:'10.30',dur:'45 min. + kaffe',p:'Hallen',x:'Træning med barnet tæt på – og snak med andre i samme situation.',w:['Skånsom styrke for hele kroppen','Barnevognene holder i hallen, og der er tæpper til de små','Kaffe og snak bagefter'],b:'Træningstøj og et tæppe',pr:'Gratis',o:'Instruktør fra en lokal forening',cap:16,k:9},
+{id:'w18',t:'Seniordans',c:'bev',g:'Seniorer',who:'Seniorer – man kan sagtens komme alene',d:[2],h:'13.00',dur:'1½ time',p:'Mødelokalet',x:'Line dance og pardans i roligt tempo – der er altid nogen at danse med.',w:['Nye trin hver uge','Pause med kaffe','Fest i december'],b:'Sko med glat sål',pr:'Gratis',o:'En frivillig danseinstruktør',cap:30,k:21},
+{id:'w34',t:'Kreaværkstedet',c:'fael',g:'Børn',who:'Børn fra 5 til 10 år – gerne med en voksen',d:[2],h:'14.30',dur:'1 time',p:'Mødelokalet',x:'Mal, klip, byg og lim – med et nyt tema hver uge.',w:['Fx fastelavnsmasker, påskepynt og juleklip','Materialer ligger klar','Det færdige kommer med hjem'],b:'Tøj, der må blive beskidt',pr:'Gratis',o:'Frivillige',cap:16,k:12},
+{id:'w19',t:'Gamerklub med bevægelse',c:'fael',g:'Unge',who:'Unge fra 10 til 15 år',d:[2],h:'16.00',dur:'1½ time',p:'Mødelokalet og hallen',x:'Konsoller og brætspil – afbrudt af korte, skøre dyster i hallen.',w:['Turneringer i spil og i hallen','Unge hjælpere sætter spillene op','Saft og frugt'],b:'Ingenting',pr:'Gratis',o:'Frivillige og unge hjælpere',cap:20,k:12},
+{id:'w35',t:'Fællesspisning',c:'fael',g:'Alle',who:'Alle – alene, i par eller med hele familien',d:[2],h:'17.30',dur:'1½ time',p:'Forhallen',x:'Lange borde, god mad og nye ansigter – hver onsdag.',w:['Aftensmad til en fornuftig pris','Frivillige laver maden – man kan melde sig som kok','Børnehjørne, så de voksne kan spise i ro'],b:'Godt humør',pr:'Forslag: 50 kr. for voksne, 25 kr. for børn',o:'Frivillige madhold',cap:80,k:52},
+{id:'w7',t:'Stræk og ro',c:'bev',g:'Voksne',who:'Voksne, der vil slappe af efter arbejde',d:[2],h:'17.30',dur:'1 time',p:'Mødelokalet',x:'Rolig udstrækning og vejrtrækning – ingen erfaring nødvendig.',w:['Blide stræk for ryg, hofter og skuldre','Afspænding til sidst','Måtter kan lånes'],b:'Behageligt tøj',pr:'Gratis',o:'Instruktør fra en lokal forening',cap:20,k:15},
+{id:'w20',t:'Lær at svømme som voksen',c:'bev',g:'Voksne',who:'Voksne, der aldrig har lært at svømme – eller ikke har gjort det i mange år',d:[0],h:'19.00',dur:'45 min.',p:'Virum Svømmehal',x:'Et trygt hold, hvor ingen spørgsmål er dumme.',w:['Små hold med fokus på tryghed','Fra vandtilvænning til de første tag','Kun voksne i bassinet'],b:'Badetøj og håndklæde',pr:'Forløb á 10 gange – pris aftales med svømmeklubben',o:'Den lokale svømmeklub',cap:12,k:7},
+{id:'w36',t:'Tablet- og it-café',c:'fael',g:'Seniorer',who:'Seniorer, der vil blive trygge ved tablet, telefon og computer',d:[3],h:'13.00',dur:'1½ time',p:'Mødelokalet',x:'Hjælp til MitID, billeder, beskeder og videoopkald til børnebørnene.',w:['Frivillige hjælper én til én','Små temaer, fx sikker brug af nettet','Ingen spørgsmål er for små'],b:'Din egen tablet, telefon eller computer',pr:'Gratis',o:'Frivillige it-hjælpere',cap:16,k:11},
+{id:'w21',t:'Parkour og klatreleg',c:'bev',g:'Børn',who:'Børn fra 9 til 13 år',d:[3],h:'16.00',dur:'1 time',p:'Hallen',x:'Forhindringsbane af redskaber og måtter, hvor man lærer at hoppe, lande og klatre sikkert.',w:['Nye baner hver uge','Teknik i små trin','Udfordringer for både nye og øvede'],b:'Idrætstøj',pr:'Gratis',o:'En lokal gymnastikforening',cap:24,k:19},
+{id:'w8',t:'Strikke- og reparationscafé',c:'fael',g:'Alle',who:'Alle med strikketøj, en cykel eller tøj, der trænger til en kærlig hånd',d:[3],h:'17.00',dur:'2 timer',p:'Mødelokalet',x:'Vi hjælper hinanden med at strikke, sy og reparere – og kaffen er tændt.',w:['Erfarne strikkere hjælper nybegyndere','Symaskine og værktøj står klar','Byttebord med garn og mønstre'],b:'Det, du arbejder på',pr:'Gratis',o:'Frivillige',cap:20,k:8},
+{id:'w22',t:'Løbeklub fra hallen',c:'bev',g:'Voksne',who:'Voksne – fra helt ny til øvet',d:[3],h:'17.30',dur:'1 time',p:'Start og slut ved hallen',x:'Tre tempogrupper, der løber ud sammen og kommer hjem til samme kaffe.',w:['Begynderforløb fra 0 til 5 km','Intervaller for de øvede','Fælles udstrækning'],b:'Løbesko',pr:'Gratis',o:'Frivillige løbeledere',cap:40,k:23},
+{id:'w9',t:'Hal-middag med foreningerne',c:'fael',g:'Alle',who:'Alle – en god måde at møde foreningerne på',d:[3],h:'18.00',fq:'1. torsdag i måneden',dur:'2 timer',p:'Forhallen',x:'En ny forening laver maden og fortæller om sig selv hver gang.',w:['Aftensmad på lange borde','Foreningen viser, hvad de laver','Mulighed for at melde sig til en prøvetime'],b:'Godt humør',pr:'Forslag: 50 kr. for voksne, 25 kr. for børn',o:'Skiftende foreninger',cap:80,k:46},
+{id:'w37',t:'Torsdagsforedraget',c:'fael',g:'Voksne',who:'Voksne og seniorer, der er nysgerrige',d:[3],h:'19.30',fq:'3. torsdag i måneden',dur:'1½ time',p:'Mødelokalet',x:'Spændende foredrag om sundhed, natur, historie og hverdagsliv – med kaffe.',w:['Lokale fagfolk og ildsjæle fortæller','Spørgsmål og snak bagefter','Deltagerne foreslår emner'],b:'Ingenting',pr:'Forslag: 30 kr. inkl. kaffe',o:'Koordinatoren og skiftende oplægsholdere',cap:60,k:34},
+{id:'w10',t:'Gå-og-snak',c:'bev',g:'Alle',who:'Alle, der savner nogen at gå med',d:[4],h:'10.00',dur:'1 time',p:'Start ved hallen',x:'En stille gåtur i godt selskab – vi slutter med kaffe.',w:['Roligt tempo','En frivillig gåvært tager imod','Kaffe i forhallen bagefter'],b:'Gode sko',pr:'Gratis',o:'Frivillige gåværter',cap:20,k:6},
+{id:'w23',t:'Lørdagsleg i svømmehallen',c:'bev',g:'Familier',who:'Hele familien',d:[5],h:'12.00',dur:'1½ time',p:'Virum Svømmehal',x:'Weekendleg med opblæsbar bane, musik og leg i vandet – lige efter lørdagens faste hold.',w:['Opblæsbar forhindringsbane','Musik og vandlege','Livredder til stede'],b:'Badetøj og håndklæde',pr:'Almindelig billet',o:'Svømmehallen',cap:60,k:38},
+{id:'w38',t:'Quizaften',c:'fael',g:'Voksne',who:'Voksne – kom med dit hold eller find et på stedet',d:[4],h:'19.00',fq:'Sidste fredag i måneden',dur:'2 timer',p:'Forhallen',x:'Paratviden, musik og lokale spørgsmål om Virum – på hold.',w:['Hold på 4–6 personer','Præmie til vinderne','Café med drikkevarer'],b:'Godt humør',pr:'Forslag: 20 kr. pr. person',o:'Frivillig quizmaster',cap:60,k:30},
+{id:'w11',t:'Fredagshal for unge',c:'bev',g:'Unge',who:'Unge fra 13 til 18 år',d:[4],h:'19.00',dur:'3 timer',p:'Hallen',x:'Åben hal med musik, floorball, basket og panna.',w:['Unge hjælpere styrer musikken og reglerne','Turneringer, hvis man har lyst','Voksne er til stede'],b:'Indendørssko',pr:'Gratis',o:'Unge hjælpere + koordinatoren',cap:60,k:31},
+{id:'w24',t:'Lørdagsløb 5 km',c:'bev',g:'Alle',who:'Alle – gå, jog eller løb',d:[5],h:'09.00',dur:'Ca. 1 time',p:'Start ved hallen',x:'5 km i dit eget tempo – frivillige tager tid.',w:['Samme rute hver lørdag, så du kan se fremgangen','Barnevogne og hunde i snor er velkomne','Rundstykker bagefter'],b:'Gode sko',pr:'Gratis',o:'Frivillige',cap:100,k:44},
+{id:'w12',t:'Bedste og barnebarn',c:'bev',g:'Familier',who:'Bedsteforældre og børnebørn fra 3 til 10 år',d:[6],h:'10.00',dur:'1 time',p:'Virum Svømmehal',x:'Leg i vandet med bolde, lege og en instruktør, der sætter gang i det.',w:['Lege, hvor alle generationer kan være med','En instruktør i vandet','Saft og kaffe bagefter'],b:'Badetøj og håndklæde',pr:'Almindelig billet',o:'Den lokale svømmeklub',cap:30,k:12},
+{id:'w25',t:'Brætspil og bordtennis',c:'fael',g:'Alle',who:'Alle generationer',d:[5],h:'13.00',dur:'3 timer',p:'Mødelokalet og forhallen',x:'Bedsteforældre mod børnebørn, naboer mod naboer.',w:['Hylde med spil for alle aldre','Bordtennisborde i forhallen','Kom og gå, når det passer'],b:'Dit yndlingsspil, hvis du vil',pr:'Gratis',o:'Frivillige',cap:40,k:15},
+{id:'w39',t:'Film og pizza',c:'fael',g:'Unge',who:'Unge fra 12 til 16 år',d:[5],h:'17.00',fq:'2. lørdag i måneden',dur:'3 timer',p:'Mødelokalet',x:'De unge stemmer om filmen – og pizzaen er klar.',w:['Afstemning om filmen i ugen før','Pizza og sodavand','Unge hjælpere står for det'],b:'Ingenting',pr:'Forslag: 30 kr. for pizza',o:'Unge hjælpere + koordinatoren',cap:30,k:18},
+{id:'w13',t:'Legehal for de mindste',c:'bev',g:'Familier',who:'Børn fra 0 til 6 år og deres voksne',d:[6],h:'09.00',dur:'2 timer',p:'Hallen',x:'Måtter, bolde, tunneller og balancebomme – forældrene leger med.',w:['Babyhjørne for de helt små','Kom og gå, når det passer','Kaffe til de voksne'],b:'Bare tæer eller skridsikre sokker',pr:'Gratis',o:'En lokal gymnastikforening + frivillige',cap:50,k:27},
+{id:'w26',t:'Velkommen til Virum',c:'fael',g:'Alle',who:'Nye i området – og dem, der gerne vil byde velkommen',d:[6],h:'10.00',fq:'Sidste søndag i måneden',dur:'1½ time',p:'Forhallen',x:'Kaffe, rundvisning og en hjælpende hånd til at finde dit første fællesskab.',w:['Rundvisning i hallerne og svømmehallen','Mød foreningerne','Kaffe og en snak med andre nye'],b:'Ingenting',pr:'Gratis',o:'Frivillige værter',cap:40,k:11},
+{id:'w27',t:'Familiebadminton',c:'bev',g:'Familier',who:'Hele familien',d:[6],h:'11.00',dur:'2 timer',p:'Hallen',x:'Baner, ketsjere og bolde – spil så længe I vil.',w:['Ketsjere og bolde kan lånes','En træner giver tips','Kom og gå, når det passer'],b:'Indendørssko',pr:'Gratis',o:'En lokal badmintonklub',cap:32,k:20},
+{id:'w28',t:'Søndagssvøm for hele familien',c:'bev',g:'Familier',who:'Hele familien',d:[6],h:'14.00',dur:'2 timer',p:'Virum Svømmehal',x:'Fri leg i vandet med legetøj og en vandstafet.',w:['Legetøj og bolde i bassinet','Vandstafet kl. 15','Livredder til stede'],b:'Badetøj og håndklæde',pr:'Almindelig billet',o:'Svømmehallen',cap:80,k:41}];
+const Y=[
+{id:'a1',t:'"Prøv en forening"-ugen',c:'bev',g:'Alle',who:'Alle, der har lyst til at prøve noget nyt',m:0,dur:'En uge',p:'Alle haller og svømmehallen',x:'Foreningerne åbner deres træninger for nye i en hel uge.',w:['Ét samlet program for alle foreninger','Stempelkort til børnene med præmie','Nytårsforsæt i godt selskab'],b:'Tøj efter aktivitet',pr:'Gratis',o:'Foreningerne + koordinatoren'},
+{id:'a2',t:'Fastelavn i hallen',c:'fael',g:'Familier',who:'Familier med børn',m:1,dur:'3 timer',p:'Hallen',x:'Tøndeslagning, udklædning og en forhindringsbane for hele familien.',w:['Tøndeslagning i flere aldersgrupper','Kåring af kattekonger og -dronninger','Fastelavnsboller og kakao'],b:'Udklædning',pr:'Forslag: 20 kr. pr. barn',o:'Frivillige og en forening'},
+{id:'a3',t:'Vinterferie i hallen',c:'bev',g:'Børn',who:'Børn fra 6 til 12 år',m:1,dur:'Hver formiddag i ugen',p:'Hallen',x:'Åbne formiddage med lege, små turneringer og prøvetimer.',w:['Nyt tema hver dag','Prøvetimer hos foreningerne','Madpakke-hygge'],b:'Idrætstøj og madpakke',pr:'Gratis',o:'Foreningerne'},
+{id:'a4',t:'Påskeæg-dyk',c:'bev',g:'Børn',who:'Børn fra 4 til 12 år',m:3,dur:'2 timer',p:'Virum Svømmehal',x:'Børnene dykker efter påskeæg på lavt og dybt vand.',w:['Lavt vand til de små, dybt til de store','Præmier til alle','Påskeklip i forhallen'],b:'Badetøj',pr:'Almindelig billet',o:'Svømmehallen og svømmeklubben'},
+{id:'a5',t:'Frivilligfesten',c:'fael',g:'Alle',who:'Alle frivillige – og dem, der kunne tænke sig at blive det',m:4,dur:'En aften',p:'Forhallen',x:'Tak til ildsjælene med mad, musik og hædring.',w:['Årets ildsjæl bliver hædret','Middag og musik','Opslagstavle med nye frivilligopgaver'],b:'Festhumør',pr:'Gratis for frivillige',o:'Koordinatoren'},
+{id:'a6',t:'Sommerfest og sankthans',c:'fael',g:'Alle',who:'Alle',m:5,dur:'Eftermiddag og aften',p:'Udendørs ved hallerne',x:'Foreningerne viser sig frem, der er mad og musik, og aftenen slutter ved bålet.',w:['Opvisninger og prøv-selv','Fællesspisning i det fri','Bål og fællessang'],b:'Tæppe eller stol',pr:'Gratis adgang',o:'Foreningerne + frivillige'},
+{id:'a7',t:'Sommerferie i hallen',c:'bev',g:'Børn',who:'Børn, der holder ferie hjemme',m:6,dur:'To uger',p:'Hallen',x:'Aktivitetsdage med sport, lege og kreative værksteder – mens svømmehallen holder sommerlukket.',w:['Ugeprogram med tilmelding','Unge hjælpetrænere står for meget af det','Afslutning med vandkamp udendørs'],b:'Idrætstøj og madpakke',pr:'Gratis',o:'Foreningerne + unge hjælpetrænere'},
+{id:'a8',t:'Find din forening',c:'fael',g:'Alle',who:'Alle, der leder efter et fællesskab',m:7,dur:'En lørdag',p:'Hallen',x:'Foreningsmesse ved sæsonstart, hvor man kan prøve, spørge og melde sig til.',w:['Alle foreninger på samme sted','Prøv-selv-baner','Indmeldelse på stedet'],b:'Nysgerrighed',pr:'Gratis',o:'Foreningerne + koordinatoren'},
+{id:'a9',t:'Senioruge',c:'bev',g:'Seniorer',who:'Seniorer',m:8,dur:'En uge',p:'Alle haller',x:'Prøvetimer, foredrag om at holde sig stærk og en fælles gåtur med frokost.',w:['Prøvetimer i dans, svøm og styrke','Foredrag om at holde sig stærk','Fælles gåtur og frokost'],b:'Behageligt tøj',pr:'Gratis',o:'Foreningerne + koordinatoren'},
+{id:'a10',t:'Gyser-svøm',c:'bev',g:'Familier',who:'Familier med børn fra 5 år',m:9,dur:'2 timer',p:'Virum Svømmehal',x:'Dæmpet lys, lygter og uhyggelig musik i svømmehallen til Halloween.',w:['Lysende bolde og lygter i vandet','Præmie til bedste udklædning','Græskarsuppe bagefter'],b:'Badetøj – gerne med et uhyggeligt tvist',pr:'Almindelig billet',o:'Svømmehallen'},
+{id:'a11',t:'Efterårsferie i hallen',c:'bev',g:'Børn',who:'Børn fra 6 til 12 år',m:9,dur:'Hver formiddag i ugen',p:'Hallen',x:'Åbne formiddage med lege og prøvetimer.',w:['Nye lege hver dag','Prøvetimer hos foreningerne','Madpakke-hygge'],b:'Idrætstøj og madpakke',pr:'Gratis',o:'Foreningerne'},
+{id:'a12',t:'Lys i mørket',c:'bev',g:'Alle',who:'Alle',m:10,dur:'En aften',p:'Start ved hallen',x:'Lysløb og lysgåtur, der slutter med suppe og varm kakao.',w:['Pandelamper og lys langs ruten','Løb eller gå','Suppe og kakao i forhallen'],b:'Pandelampe, hvis du har en',pr:'Gratis',o:'Frivillige'},
+{id:'a14',t:'Juleværksted',c:'fael',g:'Familier',who:'Familier med børn',m:10,dur:'En søndag',p:'Mødelokalet og forhallen',x:'Klip, flet og bag – julehygge på tværs af generationer.',w:['Julehjerter og pynt','Pebernødder i ovnen','Seniorer viser de gamle teknikker'],b:'Saks, hvis du har en god',pr:'Gratis',o:'Frivillige'},
+{id:'a13',t:'Julehygge og fællesspisning',c:'fael',g:'Alle',who:'Alle – især dem, der ellers ville sidde alene',m:11,dur:'En aften',p:'Forhallen',x:'Juletræ, julebanko og en fællesspisning i december.',w:['Julemad på lange borde','Julebanko','Dans om juletræet'],b:'Julehumør',pr:'Forslag: 50 kr.',o:'Frivillige'}];
+const O=[
+{id:'e1',m:7,t:'Åbningsfest for pilotprojektet',c:'fael',g:'Alle',who:'Alle',wh:'August, sammen med foreningsmessen',dur:'En hel dag',p:'Alle haller',x:'Dørene står åbne hele dagen, og alle foreninger er til stede.',w:['Prøv-selv overalt','Fællesspisning om aftenen','Lancering af årshjulet'],b:'Nysgerrighed',pr:'Gratis',o:'Koordinatoren + foreningerne'},
+{id:'e10',m:5,t:'Den lange middag',c:'fael',g:'Alle',who:'Alle naboer i Virum',wh:'En lun aften i juni',dur:'En aften',p:'Ét langt bord uden for hallen',x:'Ét langt bord, hvor alle tager en ret med og deler.',w:['Tag en ret med til fællesbordet','Musik og taler fra lokale','Nye naboer bliver gamle venner'],b:'En ret og dit eget service',pr:'Gratis',o:'Frivillige'},
+{id:'e2',m:3,t:'"Kend dit kondital"-dag',c:'bev',g:'Voksne',who:'Voksne i alle former',wh:'Foråret',dur:'En lørdag',p:'Mødelokalet og hallen',x:'Gratis konditest og en snak om at komme i gang.',w:['Konditest på cykel','Personlig snak om næste skridt','Prøvetimer hos foreningerne'],b:'Træningstøj',pr:'Gratis',o:'Koordinatoren + foreningerne'},
+{id:'e3',m:1,t:'Flydende biograf',c:'fael',g:'Familier',who:'Familier med børn fra 6 år',wh:'Vinterferien',dur:'En aften',p:'Virum Svømmehal',x:'Film på storskærm, mens publikum ligger i badering.',w:['Familiefilm på storskærm','Baderinge og madrasser','Popcorn i pausen'],b:'Badetøj og håndklæde',pr:'Forslag: 40 kr.',o:'Svømmehallen'},
+{id:'e4',m:0,t:'Svøm under stjernerne',c:'bev',g:'Voksne',who:'Voksne',wh:'En mørk vinteraften',dur:'2 timer',p:'Virum Svømmehal',x:'Aftensvøm med stearinlys, rolig musik og noget varmt bagefter.',w:['Levende lys og rolig musik','Kun for voksne','Te og kage bagefter'],b:'Badetøj',pr:'Almindelig billet',o:'Svømmehallen'},
+{id:'e11',m:9,t:'Koncert i forhallen',c:'fael',g:'Alle',who:'Alle',wh:'Efteråret',dur:'En aften',p:'Forhallen',x:'Lokale bands, kor og musikskolen spiller op.',w:['Flere små koncerter','Café','Fællessang til sidst'],b:'Ingenting',pr:'Forslag: 50 kr.',o:'Lokale musikere + frivillige'},
+{id:'e5',m:8,t:'Silent disco i hallen',c:'fael',g:'Unge',who:'Unge – og en familieudgave om eftermiddagen',wh:'Efter sommerferien',dur:'En aften',p:'Hallen',x:'Høretelefoner på, tre kanaler musik – og en hal fuld af dans.',w:['Tre DJ\'s på hver sin kanal','Familieudgave tidligt, unge om aftenen','Ingen støj for naboerne'],b:'Dansesko',pr:'Forslag: 30 kr.',o:'Unge hjælpere + koordinatoren'},
+{id:'e6',m:4,t:'Generationsdysten',c:'bev',g:'Familier',who:'Børn og bedsteforældre',wh:'Foråret',dur:'En lørdag',p:'Hallen',x:'Børn mod bedsteforældre i sjove discipliner med point og præmier.',w:['Hold på tværs af generationer','Skøre discipliner','Præmieoverrækkelse og kage'],b:'Idrætstøj',pr:'Gratis',o:'Koordinatoren + frivillige'},
+{id:'e12',m:2,t:'Byttemarked',c:'fael',g:'Alle',who:'Alle',wh:'Foråret',dur:'En søndag',p:'Hallen',x:'Byt sportstøj, legetøj, bøger og planter – gratis.',w:['Tag noget med, tag noget med hjem','Særskilt bord til sportsudstyr til børn','Café'],b:'Det, du vil bytte',pr:'Gratis',o:'Frivillige'},
+{id:'e7',m:9,t:'Aktivitetsdøgnet',c:'bev',g:'Alle',who:'Alle',wh:'Efteråret',dur:'24 timer',p:'Alle haller',x:'Et døgn, hvor foreningerne tager en time hver, og hallen aldrig står stille.',w:['Ny aktivitet hver time','Natsvøm og morgenyoga','Indsamling til et lokalt formål'],b:'Tøj efter aktivitet',pr:'Gratis',o:'Foreningerne'},
+{id:'e8',m:4,t:'Rekordforsøg: flest til én time',c:'bev',g:'Alle',who:'Alle',wh:'Senforår',dur:'1 time',p:'Hallen',x:'Hvor mange kan vi samle til den samme træningstime?',w:['Fælles mål for hele byen','Instruktører fra alle foreninger','Fest bagefter'],b:'Træningstøj',pr:'Gratis',o:'Foreningerne + koordinatoren'},
+{id:'e9',m:2,t:'Kunst i forhallen',c:'fael',g:'Alle',who:'Alle',wh:'Vinteren',dur:'En måned',p:'Forhallen',x:'Lokale kunstnere og skoleklasser udstiller.',w:['Fernisering med musik','Skoleklassernes værker','Nye mennesker finder vej ind i huset'],b:'Ingenting',pr:'Gratis',o:'Frivillige + skolerne'}];
+const ALL=[...W,...Y,...O];
+const POOL='Lagt uden om svømmehallens faste hold og lukkedage (offentligt program, ltk.dk, december 2026)';
+const HALL='Forslag – lægges i de ledige timer i kommunens booking, når sæsonfordelingen er på plads';
+const bk=a=>a.p==='Virum Svømmehal'?POOL:HALL;
+const CLOSED={0:'Virum Svømmehal holder juleferielukket til og med 3. januar.',2:'Virum Svømmehal holder påskelukket 25.–29. marts 2027.',4:'Virum Svømmehal holder lukket Kr. himmelfart (6.–7. maj) og 2. pinsedag (17. maj).',5:'Virum Svømmehal holder sommerlukket fra 27. juni.',6:'Virum Svømmehal holder sommerlukket hele juli.',7:'Virum Svømmehal holder sommerlukket til og med 8. august.',11:'Virum Svømmehal holder juleferielukket fra 23. december.'};
+
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let user=store.get('lh-user','');
+let sign=store.get('lh-signups',{});
+let ideas=store.get('lh-ideas',[]);
+let filt='Alle',cat='alle',q='';
+let month=new Date().getMonth();
+const todayIdx=(new Date().getDay()+6)%7;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const mine=id=>(sign[id]||[]).reduce((a,s)=>a+s.n,0);
+const when=a=>a.d?`${a.fq?a.fq:'Hver '+a.d.map(i=>DAYS[i].toLowerCase()).join(' og ')} kl. ${a.h}`:a.wh?`Engangs · forslag: ${MON[a.m].toLowerCase()} (${a.wh.toLowerCase()})`:`Hvert år i ${MON[a.m].toLowerCase()}`;
+const chip=a=>`<button type="button" class="chip${mine(a.id)?' mine':''}" style="--c:${G[a.g]}" data-open="${a.id}"><b>${esc(a.t)}</b><span>${esc(a.h)}${a.fq?' · '+esc(a.fq.toLowerCase()):''}</span><i>${esc(a.g)} · ${CAT[a.c]}${mine(a.id)?' · tilmeldt ✓':''}</i></button>`;
+
+function drawWheel(){
+  const cx=200,cy=200,R=192,r=104,svg=$('wheel');
+  const pt=(a,rad)=>[cx+rad*Math.cos(a),cy+rad*Math.sin(a)];
+  let h='';
+  for(let i=0;i<12;i++){
+    const a0=(i/12)*2*Math.PI-Math.PI/2+.012,a1=((i+1)/12)*2*Math.PI-Math.PI/2-.012,am=(a0+a1)/2;
+    const [x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R),[x2,y2]=pt(a1,r),[x3,y3]=pt(a0,r);
+    const on=i===month,n=Y.filter(e=>e.m===i).length,n2=O.filter(e=>e.m===i).length;
+    h+=`<path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z" fill="${on?'#e0644f':i%2?'#ffffff1f':'#ffffff33'}" tabindex="0" role="button" aria-label="${MON[i]}: ${n+n2} events" data-m="${i}"/>`;
+    const [tx,ty]=pt(am,162);
+    h+=`<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="15" font-weight="700" pointer-events="none">${MON[i].slice(0,3)}</text>`;
+    const tot=n+n2;for(let j=0;j<tot;j++){const [dx,dy]=pt(am+(j-(tot-1)/2)*.085,126);h+=j<n?`<circle cx="${dx}" cy="${dy}" r="5" fill="${on?'#fff':'#ffeaaf'}" pointer-events="none"/>`:`<circle cx="${dx}" cy="${dy}" r="4" fill="none" stroke="${on?'#fff':'#ffeaaf'}" stroke-width="2" pointer-events="none"/>`}
+  }
+  const n=Y.filter(e=>e.m===month).length+O.filter(e=>e.m===month).length;
+  h+=`<text x="200" y="190" text-anchor="middle" fill="#fff" font-size="30" font-weight="800">${MON[month]}</text>`;
+  h+=`<text x="200" y="218" text-anchor="middle" fill="#cfe3d8" font-size="15">${n} ${n===1?'event':'events'} + ugens tilbud</text>`;
+  svg.innerHTML=h;
+  const list=[...Y,...O].filter(e=>e.m===month);
+  $('monthlist').innerHTML=`<h3>${MON[month]}</h3>`+(list.length?list.map(e=>`<div class="ev"><div><b>${esc(e.t)}</b><br><span>${e.wh?'Engangs':'Hvert år'} · ${esc(e.g)}</span></div><button type="button" data-open="${e.id}">${mine(e.id)?'Tilmeldt ✓':'Læs mere'}</button></div>`).join('')+`<div class="ev"><a href="#maaned" style="color:#ffeaaf;font-weight:700">Se ${MON[month].toLowerCase()} i detaljer →</a></div>`:`<div class="ev"><span>Ingen store events denne måned – her kører de faste fællesskaber, og der er luft til en engangsbegivenhed.</span></div>`);
+}
+function drawToday(){
+  $('todayTitle').textContent=`I dag, ${DAYS[todayIdx].toLowerCase()}`;
+  $('todayRow').innerHTML=W.filter(a=>a.d.includes(todayIdx)).sort((a,b)=>a.h.localeCompare(b.h)).map(chip).join('');
+}
+function drawFilters(){
+  $('cats').innerHTML=[['alle','Alle typer'],['bev','Bevægelse'],['fael','Fællesskab og kultur']].map(([k,l])=>`<button type="button" aria-pressed="${k===cat}" data-cat="${k}">${l}</button>`).join('');
+  $('filters').innerHTML=Object.keys(G).map(g=>`<button type="button" aria-pressed="${g===filt}" data-f="${g}"><span class="dot" style="background:${G[g]}"></span>${g==='Alle'?'Alle målgrupper':g}</button>`).join('');
+}
+function match(a){
+  if(cat!=='alle'&&a.c!==cat)return false;
+  if(filt!=='Alle'&&a.g!==filt&&a.g!=='Alle')return false;
+  if(q){const s=(a.t+' '+a.x+' '+a.who+' '+a.p+' '+a.g+' '+CAT[a.c]+' '+a.w.join(' ')).toLowerCase();return q.split(/\s+/).every(w=>s.includes(w))}
+  return true;
+}
+function drawWeek(){
+  const any=W.some(match);
+  $('week').innerHTML=any?DAYS.map((d,i)=>{
+    const items=W.filter(a=>a.d.includes(i)&&match(a)).sort((a,b)=>a.h.localeCompare(b.h));
+    return `<div class="day${i===todayIdx?' now':''}"><h3>${d}</h3><div>${items.map(chip).join('')||'<span class="note">Plads til en ny idé</span>'}</div></div>`;
+  }).join(''):`<div class="empty" style="grid-column:1/-1">Ingen fællesskaber passer på din søgning endnu. <a href="#ideer">Foreslå et i idé-postkassen</a>.</div>`;
+}
+function drawOnce(){
+  $('once').innerHTML=O.map(e=>`<div class="card"><span class="tag" style="color:${G[e.g]}">${esc(e.g)} · ${CAT[e.c]}</span><h3>${esc(e.t)}</h3><p>${esc(e.x)}</p><span class="meta">${esc(e.p)} · forslag: ${esc(e.wh)}</span><div class="row2"><button type="button" class="${mine(e.id)?'ghost':'pri'}" data-open="${e.id}">${mine(e.id)?'Tilmeldt ✓':'Læs mere og tilmeld'}</button></div></div>`).join('');
+}
+function drawIdeas(){
+  const ex=[{t:'Petanque-bane ved hallen',x:'Til os seniorer om eftermiddagen – vi kan selv stå for nøglen.',ex:1},{t:'Skaterampe til de unge',x:'Måske i et hjørne af p-pladsen om sommeren?',ex:1}];
+  $('ideas').innerHTML=[...ideas.slice().reverse(),...ex].map(i=>`<li><b>${esc(i.t)}</b><br>${esc(i.x)}<br><small class="note">${i.ex?'Eksempel':'Din idé · gemt i din browser'}</small></li>`).join('');
+}
+let ym=month,ykind='alle',ycat='alle',yg='Alle';
+function drawYear(){
+  $('mtabs').innerHTML=[['all','Hele året'],...MON.map((m,i)=>[i,m])].map(([k,l])=>`<button type="button" aria-pressed="${String(k)===String(ym)}" data-ym="${k}">${l}</button>`).join('');
+  $('ykind').innerHTML=[['alle','Alle events'],['aar','Årlige'],['once','Engangs']].map(([k,l])=>`<button type="button" aria-pressed="${k===ykind}" data-yk="${k}">${l}</button>`).join('');
+  $('ycats').innerHTML=[['alle','Alle typer'],['bev','Bevægelse'],['fael','Fællesskab og kultur']].map(([k,l])=>`<button type="button" aria-pressed="${k===ycat}" data-yc="${k}">${l}</button>`).join('');
+  $('ygroups').innerHTML=Object.keys(G).map(g=>`<button type="button" aria-pressed="${g===yg}" data-yg="${g}"><span class="dot" style="background:${G[g]}"></span>${g==='Alle'?'Alle målgrupper':g}</button>`).join('');
+  const ok=e=>(ykind==='alle'||(ykind==='once')===!!e.wh)&&(ycat==='alle'||e.c===ycat)&&(yg==='Alle'||e.g===yg||e.g==='Alle');
+  const ms=ym==='all'?MON.map((_,i)=>i):[+ym];
+  const wk=W.filter(a=>(ycat==='alle'||a.c===ycat)&&(yg==='Alle'||a.g===yg||a.g==='Alle')).length;
+  const html=ms.map(i=>{
+    const ev=[...Y,...O].filter(e=>e.m===i&&ok(e));
+    if(ym==='all'&&!ev.length)return '';
+    return `<div class="mblock"><h3>${MON[i]} <span>${ev.length} ${ev.length===1?'event':'events'}</span></h3>`+(CLOSED[i]?`<p class="weeknote"><b>Bemærk:</b> ${CLOSED[i]}</p>`:'')+
+    (ev.length?`<div class="grid">${ev.map(e=>`<div class="card"><div><span class="kind${e.wh?' once':''}">${e.wh?'Engangs':'Hvert år'}</span><span class="tag" style="color:${G[e.g]}">${esc(e.g)} · ${CAT[e.c]}</span></div><h3>${esc(e.t)}</h3><p>${esc(e.x)}</p><span class="meta">${esc(e.p)} · ${esc(e.dur)}</span><div class="row2"><button type="button" class="${mine(e.id)?'ghost':'pri'}" data-open="${e.id}">${mine(e.id)?'Tilmeldt ✓':'Læs mere og tilmeld'}</button></div></div>`).join('')}</div>`:`<p class="weeknote">Ingen events passer på dit valg i ${MON[i].toLowerCase()}.</p>`)+
+    (ym!=='all'?`<p class="weeknote">Hver uge i ${MON[i].toLowerCase()} kører desuden ${wk} faste fællesskaber, der passer på dit valg. <a href="#ugen">Se ugen →</a></p>`:'')+`</div>`;
+  }).join('');
+  $('ylist').innerHTML=html||'<p class="weeknote">Ingen events passer på dit valg.</p>';
+}
+function all(){drawWheel();drawYear();drawToday();drawWeek();drawOnce();drawIdeas();$('who').textContent=user?`Hej, ${user}`:'Log ind'}
+
+const dlg=$('dlg'),df=$('dlgForm');
+function openAct(id){
+  const a=ALL.find(x=>x.id===id);if(!a)return;
+  const taken=(a.k||0)+mine(id),cap=a.cap||0,mn=mine(id);
+  const facts=[['Hvornår',when(a)],['Varighed',a.dur],['Hvor',a.p],['For hvem',a.who],['Pris',a.pr],['Medbring',a.b],['Står for det',a.o],['Booking',bk(a)]];
+  df.innerHTML=`<div class="dhead"><div><span class="tag" style="color:${G[a.g]}">${esc(a.g)} · ${CAT[a.c]}</span><h2 id="dTitle" style="font-size:28px;margin-top:4px">${esc(a.t)}</h2></div><button value="x" class="x" aria-label="Luk" formnovalidate>×</button></div>
+  <p style="font-size:18px">${esc(a.x)}</p>
+  <div><h3 style="font-size:16px;margin-bottom:4px">Det sker</h3><ul class="what">${a.w.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
+  <dl class="facts">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`+
+  (a.d?`<div class="group">Gruppe for fællesskabet: <b>kommer snart</b> – skriv sammen, aftal at følges, og hold kontakten.</div>`:'')+
+  (cap?`<div class="bar" aria-hidden="true"><i style="width:${Math.min(100,taken/cap*100)}%"></i></div><p class="note" style="margin:0">${taken} af ${cap} pladser taget (eksempel)</p>`:'')+
+  (mn?`<p><b>Du er tilmeldt med ${mn} ${mn>1?'personer':'person'}.</b></p><div class="row"><button type="button" class="ghost" id="unsign">Afmeld</button><button value="x" class="pri">Luk</button></div>`:
+  `<div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px"><div><label for="sName">Navn</label><input id="sName" required maxlength="40" value="${esc(user)}" autocomplete="given-name"></div><div><label for="sN">Antal</label><select id="sN">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></div></div><p class="note" style="margin:0">Demo: tilmeldingen gemmes kun i din browser.</p><div class="row"><button value="x" class="ghost" formnovalidate>Luk</button><button type="submit" class="pri">Tilmeld</button></div>`);
+  df.dataset.id=id;df.dataset.mode='act';
+  if(!dlg.open)dlg.showModal();df.scrollTop=0;dlg.scrollTop=0;
+}
+function openWho(){
+  const list=ALL.filter(a=>mine(a.id));
+  df.dataset.mode='who';
+  df.innerHTML=user?`<div class="dhead"><h2 id="dTitle" style="font-size:28px">Hej, ${esc(user)}</h2><button value="x" class="x" aria-label="Luk" formnovalidate>×</button></div><h3>Mine tilmeldinger</h3><ul id="mine">${list.map(a=>`<li><span>${esc(a.t)}<br><small class="note">${esc(when(a))} · ${mine(a.id)} ${mine(a.id)>1?'personer':'person'}</small></span><button type="button" data-open="${a.id}">Vis</button></li>`).join('')||'<li class="note">Du er ikke tilmeldt noget endnu.</li>'}</ul><div class="row"><button type="button" class="ghost" id="logout">Log ud</button><button value="x" class="pri">Luk</button></div>`:
+  `<div class="dhead"><h2 id="dTitle" style="font-size:28px">Log ind</h2><button value="x" class="x" aria-label="Luk" formnovalidate>×</button></div><p class="note">Demo: skriv dit fornavn. Der er ingen adgangskode, og navnet gemmes kun i din browser.</p><label for="lName">Fornavn</label><input id="lName" required maxlength="40" autocomplete="given-name"><div class="row"><button value="x" class="ghost" formnovalidate>Luk</button><button type="submit" class="pri">Log ind</button></div>`;
+  if(!dlg.open)dlg.showModal();
+}
+df.addEventListener('submit',e=>{
+  if(e.submitter&&e.submitter.value==='x')return;
+  e.preventDefault();
+  if(df.dataset.mode==='who'){user=$('lName').value.trim();store.set('lh-user',user);dlg.close();all();return}
+  const id=df.dataset.id,n=+$('sN').value,name=$('sName').value.trim();
+  if(!name)return;
+  if(!user){user=name;store.set('lh-user',user)}
+  (sign[id]=sign[id]||[]).push({name,n,ts:Date.now()});store.set('lh-signups',sign);
+  all();openAct(id);
+});
+df.addEventListener('click',e=>{
+  if(e.target.id==='unsign'){delete sign[df.dataset.id];store.set('lh-signups',sign);all();openAct(df.dataset.id)}
+  if(e.target.id==='logout'){user='';store.set('lh-user','');dlg.close();all()}
+  const o=e.target.closest('[data-open]');if(o)openAct(o.dataset.open);
+});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+document.addEventListener('click',e=>{
+  if(dlg.open)return;
+  const o=e.target.closest('[data-open]');if(o)openAct(o.dataset.open);
+  const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;drawFilters();drawWeek()}
+  const c=e.target.closest('[data-cat]');if(c){cat=c.dataset.cat;drawFilters();drawWeek()}
+  const m=e.target.closest('[data-m]');if(m){month=+m.dataset.m;ym=month;drawWheel();drawYear()}
+  const t=e.target.closest('[data-ym]');if(t){ym=t.dataset.ym==='all'?'all':+t.dataset.ym;if(ym!=='all'){month=ym;drawWheel()}drawYear()}
+  const yk=e.target.closest('[data-yk]');if(yk){ykind=yk.dataset.yk;drawYear()}
+  const yc=e.target.closest('[data-yc]');if(yc){ycat=yc.dataset.yc;drawYear()}
+  const ygb=e.target.closest('[data-yg]');if(ygb){yg=ygb.dataset.yg;drawYear()}
+});
+$('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();drawWeek()});
+$('wheel').addEventListener('keydown',e=>{const m=e.target.closest('[data-m]');if(m&&(e.key==='Enter'||e.key===' ')){e.preventDefault();month=+m.dataset.m;ym=month;drawWheel();drawYear();$('wheel').querySelector(`[data-m="${month}"]`).focus()}});
+$('who').addEventListener('click',openWho);
+$('ideaForm').addEventListener('submit',e=>{e.preventDefault();ideas.push({t:$('iTitle').value.trim(),x:$('iText').value.trim(),ts:Date.now()});store.set('lh-ideas',ideas);e.target.reset();drawIdeas()});
+$('sWeek').textContent=W.length;$('sYear').textContent=Y.length;$('sOnce').textContent=O.length;
+drawFilters();all();
+}
+</script>
+</body>
+</html>
