@@ -113,6 +113,8 @@ dialog form{padding:22px;display:grid;gap:12px}
 .what{margin:0;padding-left:20px}
 .what li{margin:3px 0}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.fb{display:flex;gap:6px;margin:6px 0}.fb button{font-size:24px;line-height:1;padding:6px 9px;border-radius:12px;border:2px solid var(--rule);background:#fff;cursor:pointer}.fb button[aria-pressed=true]{border-color:var(--green);background:#e4f0ea}
+.tal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}.tal>div{background:#fff;border-radius:16px;padding:16px 18px}.tal h3{font-size:17px;margin:0 0 10px}.tal ol{margin:0;padding-left:20px;display:grid;gap:8px}.tal li span{display:flex;justify-content:space-between;gap:8px;font-size:14px}.tal .bar{margin-top:3px}@media(max-width:840px){.tal{grid-template-columns:minmax(0,1fr)}}
 .bar{height:8px;border-radius:8px;background:var(--rule);overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
 .group{background:var(--green2);border-radius:12px;padding:10px 14px;font-size:15px}
 #mine{list-style:none;padding:0;margin:0;display:grid;gap:8px}
@@ -133,7 +135,7 @@ dialog form{padding:22px;display:grid;gap:12px}
 <body>
 <div class="demo">Idéoplæg og prototype af Katja Sminge – ikke en officiel side fra Lyngby-Taarbæk Kommune. Aktiviteter, tider, priser og pladser er forslag.</div>
 <header><div class="in"><b>Liv i Virumhallerne</b>
-<nav aria-label="Sektioner"><a href="#idag">I dag</a><a href="#ugen">Ugen</a><a href="#aarshjul">Årshjul</a><a href="#maaned">Måneder</a><a href="#engangs">Engangs</a><a href="#plan">Tilgang</a><a href="#ideer">Idéer</a></nav>
+<nav aria-label="Sektioner"><a href="#idag">I dag</a><a href="#ugen">Ugen</a><a href="#aarshjul">Årshjul</a><a href="#maaned">Måneder</a><a href="#engangs">Engangs</a><a href="#plan">Tilgang</a><a href="#tal">Tal</a><a href="#ideer">Idéer</a></nav>
 <button id="who" type="button">Log ind</button></div></header>
 
 <section class="band hero" id="aarshjul"><div class="in">
@@ -191,6 +193,16 @@ dialog form{padding:22px;display:grid;gap:12px}
 <div class="step"><em>Februar – april</em><h3>Lyt og skab relationer</h3><ul><li>Til stede i hallerne morgen, middag og aften</li><li>Møder med foreninger, haldrift og frivillige</li><li>En stor borgersurvey, der bliver delt bredt</li><li>Find ildsjælene og de tomme timer</li></ul></div>
 <div class="step"><em>Maj – september</em><h3>Prøv af</h3><ul><li>Små forsøg på fire til seks uger</li><li>Kort spørgeskema efter hvert forsøg</li><li>Skru op for det, der rammer, og slip resten</li></ul></div>
 <div class="step"><em>Oktober – januar</em><h3>Forankr</h3><ul><li>Ildsjæle og foreninger tager over</li><li>Evaluering af pilotprojektet</li><li>Nyt årshjul bygget sammen med brugerne</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="tal"><div class="in">
+<h2>Det viser tallene</h2>
+<p>Hver tilmelding og hver feedback bliver til viden. Så kan vi se, hvad der virker, skrue op for det – og justere eller slippe det, der ikke rammer. Tallene herunder er eksempler.</p>
+<div class="tal">
+<div><h3>Tilmeldte pr. målgruppe</h3><ol id="tGroup" style="list-style:none;padding:0"></ol></div>
+<div><h3>Mest søgt</h3><ol id="tTop"></ol></div>
+<div><h3>Skal justeres</h3><ol id="tLow"></ol></div>
 </div>
 </div></section>
 
@@ -306,6 +318,9 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
 let user=store.get('lh-user','');
 let sign=store.get('lh-signups',{});
 let ideas=store.get('lh-ideas',[]);
+let fb=store.get('lh-feedback',{});
+const FACE=['😞','🙁','😐','🙂','😄'];
+const exR=a=>Math.min(4.8,2.6+((a.k||0)+mine(a.id))/(a.cap||1)*2.2+((a.k||0)%5)/10);
 let filt='Alle',cat='alle',q='';
 let month=new Date().getMonth();
 const todayIdx=(new Date().getDay()+6)%7;
@@ -381,7 +396,17 @@ function drawYear(){
   }).join('');
   $('ylist').innerHTML=html||'<p class="weeknote">Ingen events passer på dit valg.</p>';
 }
-function all(){drawWheel();drawYear();drawToday();drawWeek();drawOnce();drawIdeas();$('who').textContent=user?`Hej, ${user}`:'Log ind'}
+function drawTal(){
+  const act=ALL.filter(a=>a.cap),fill=a=>((a.k||0)+mine(a.id))/a.cap;
+  const grp={};act.forEach(a=>grp[a.g]=(grp[a.g]||0)+(a.k||0)+mine(a.id));
+  const mx=Math.max(...Object.values(grp));
+  $('tGroup').innerHTML=['Børn','Unge','Familier','Voksne','Seniorer','Alle'].filter(g=>grp[g]).map(g=>[g,grp[g]]).map(([g,n])=>`<li><span><b>${esc(g)}</b>${n}</span><div class="bar"><i style="width:${n/mx*100}%;background:${G[g]}"></i></div></li>`).join('');
+  const row=a=>`<li><span><button type="button" data-open="${a.id}" style="all:unset;cursor:pointer;text-decoration:underline">${esc(a.t)}</button>${Math.round(fill(a)*100)}%</span><div class="bar"><i style="width:${Math.min(100,fill(a)*100)}%"></i></div><small class="note">Feedback ${FACE[Math.round(exR(a))-1]} ${exR(a).toFixed(1).replace('.',',')} af 5</small></li>`;
+  const s=[...act].sort((x,y)=>fill(y)-fill(x));
+  $('tTop').innerHTML=s.slice(0,5).map(row).join('');
+  $('tLow').innerHTML=s.slice(-3).reverse().map(row).join('')+'<li style="list-style:none;margin-left:-20px" class="note">Næste skridt: spørg deltagerne, prøv et nyt tidspunkt – eller slip det.</li>';
+}
+function all(){drawTal();drawWheel();drawYear();drawToday();drawWeek();drawOnce();drawIdeas();$('who').textContent=user?`Hej, ${user}`:'Log ind'}
 
 const dlg=$('dlg'),df=$('dlgForm');
 function openAct(id){
@@ -392,6 +417,7 @@ function openAct(id){
   <p style="font-size:18px">${esc(a.x)}</p>
   <div><h3 style="font-size:16px;margin-bottom:4px">Det sker</h3><ul class="what">${a.w.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
   <dl class="facts">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`+
+  `<div><h3 style="font-size:16px;margin-bottom:0">Hvordan var det?</h3><div class="fb" role="group" aria-label="Giv feedback">${FACE.map((f,i)=>`<button type="button" data-fb="${i+1}" aria-pressed="${fb[a.id]?.r===i+1}" aria-label="${i+1} af 5">${f}</button>`).join('')}</div>${fb[a.id]?`<p class="note" style="margin:0">Tak for din feedback – den hjælper med at gøre det endnu bedre.</p>`:`<input id="fbText" maxlength="200" placeholder="Skriv gerne en kommentar – hvad kan gøres bedre?"><p class="note" style="margin:4px 0 0">Vælg en smiley for at sende.</p>`}</div>`+
   (a.d?`<div class="group">Gruppe for fællesskabet: <b>kommer snart</b> – skriv sammen, aftal at følges, og hold kontakten.</div>`:'')+
   (cap?`<div class="bar" aria-hidden="true"><i style="width:${Math.min(100,taken/cap*100)}%"></i></div><p class="note" style="margin:0">${taken} af ${cap} pladser taget (eksempel)</p>`:'')+
   (mn?`<p><b>Du er tilmeldt med ${mn} ${mn>1?'personer':'person'}.</b></p><div class="row"><button type="button" class="ghost" id="unsign">Afmeld</button><button value="x" class="pri">Luk</button></div>`:
@@ -417,6 +443,7 @@ df.addEventListener('submit',e=>{
   all();openAct(id);
 });
 df.addEventListener('click',e=>{
+  const fbb=e.target.closest('[data-fb]');if(fbb){const id=df.dataset.id;fb[id]={r:+fbb.dataset.fb,x:($('fbText')?.value||'').trim(),ts:Date.now()};store.set('lh-feedback',fb);openAct(id);return}
   if(e.target.id==='unsign'){delete sign[df.dataset.id];store.set('lh-signups',sign);all();openAct(df.dataset.id)}
   if(e.target.id==='logout'){user='';store.set('lh-user','');dlg.close();all()}
   const o=e.target.closest('[data-open]');if(o)openAct(o.dataset.open);
